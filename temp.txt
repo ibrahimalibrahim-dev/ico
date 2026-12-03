@@ -1,13 +1,18 @@
-Approval Required – Firebase Proxy Access for Jenkins Agents
+Priority Tasks – Upcoming Work Overview
 
 
-Dear Security Team,
 
-We request your review and approval to whitelist the required Firebase-related domains through the corporate proxy for our Jenkins agents.
 
-This access is required to enable developers to upload application builds/artifacts to Firebase as part of the CI/CD pipeline.
+Hi Team,
 
-Kindly review and provide your approval to proceed with the necessary proxy configuration.
+Below is an overview of the key tasks to be addressed, starting with the highest priorities:
+
+1. **Checkmarx Upgrade (Critical):** Upgrade the current Checkmarx version, which is now approximately a year behind. This is impacting the relevance and currency of security scan findings.
+
+2. **Software Composition Server – Netskope Proxy Migration (Critical):** Migrate the server from the legacy proxy to the new Netskope proxy ahead of the legacy proxy's planned decommissioning at the beginning of January.
+
+3. **Production Jenkins – LDAPS Configuration:** Implement LDAPS authentication on the production Jenkins server, following the UAT testing and validation.
+
+These items should be prioritized to ensure security tooling remains up to date, proxy connectivity is maintained ahead of the January deadline, and production Jenkins authentication is addressed.
 
 Regards,
-DevSecOps Team
