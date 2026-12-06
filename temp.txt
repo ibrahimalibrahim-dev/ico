@@ -1,18 +1,104 @@
-Priority Tasks – Upcoming Work Overview
+Below is a CAB-ready change request written in a formal, technical style, with the focus on migrating the OWASP Software Composition Analysis (SCA) server to the new corporate Netskope proxy.
+
+## **1. CAB Title**
+
+**Migration of OWASP Software Composition Analysis (SCA) Server to New Corporate Netskope Proxy**
+
+## **2. Business Justification**
+
+Migrate the OWASP SCA server's corporate proxy configuration to the new Netskope proxy infrastructure in accordance with the corporate network migration initiative.
+
+The Network team has confirmed that the new proxy maintains the same proxy rules and access policies as the existing configuration. This change is required to ensure continued network connectivity and uninterrupted operation of the SCA platform and its integrations, including Jenkins pipeline execution.
+
+## **3. Pre-Release Plan**
+
+1. Coordinate with the Network team to confirm the new Netskope proxy server details and required connectivity.
+2. Verify the required proxy configuration parameters and ensure the new proxy is accessible from the OWASP SCA server.
+3. Take a full snapshot of the OWASP SCA server to provide a recovery point in case of deployment failure.
+4. Review the existing proxy configuration and document the current settings for reference.
+
+## **4. Deployment Plan**
+
+1. Access the OWASP SCA server and identify the existing corporate proxy configuration.
+2. Update the relevant system/application properties to point to the new Netskope proxy server.
+3. Apply the updated proxy configuration.
+4. Restart the affected services if required for the configuration to take effect.
+5. Verify that the OWASP SCA services are running successfully.
+6. Validate proxy connectivity and confirm that the SCA platform can communicate with the required external services.
+7. Execute a Jenkins pipeline to verify that SCA integration and software composition analysis functionality are operating as expected.
+
+## **5. Rollback Plan**
+
+In the event of an unsuccessful migration or any service disruption:
+
+1. Restore the OWASP SCA server from the pre-change snapshot.
+2. Verify that the original proxy configuration has been restored.
+3. Restart the affected services, if required.
+4. Confirm that all OWASP SCA services are running normally.
+5. Validate platform accessibility and functionality.
+6. Execute a Jenkins pipeline to confirm that the SCA integration is operational and software composition analysis is functioning as expected.
+
+## **6. Change Description**
+
+This change involves migrating the corporate proxy configuration on the OWASP Software Composition Analysis (SCA) server to the new Netskope corporate proxy server.
+
+The existing proxy properties will be updated to reference the new Netskope proxy endpoint. The Network team has confirmed that the new proxy operates under the same network rules and proxy policies as the existing proxy, therefore no changes to the existing access policies or application functionality are expected.
+
+A server snapshot will be taken before implementation to facilitate rollback if required. Following deployment, the SCA platform services, proxy connectivity, and Jenkins pipeline integration will be validated to ensure normal operation.
+
+**CAB recommendation:** Keep the change classified as a configuration migration rather than an application upgrade or infrastructure replacement. The scope is limited to updating proxy settings, with no intended changes to the OWASP SCA application, its integrations, or existing network access policies.
 
 
 
 
-Hi Team,
 
-Below is an overview of the key tasks to be addressed, starting with the highest priorities:
+1. CAB Title
+Migration of Jenkins Production Server from LDAP to Secure LDAPS Authentication
+2. Business Justification
+Migrate the Jenkins production server's directory authentication from standard LDAP communication over port 389 to secure LDAP (LDAPS) over port 636.
 
-1. **Checkmarx Upgrade (Critical):** Upgrade the current Checkmarx version, which is now approximately a year behind. This is impacting the relevance and currency of security scan findings.
+The current LDAP configuration uses unencrypted communication, whereas LDAPS provides encrypted communication between Jenkins and the corporate directory services. This change is intended to enhance authentication security, protect directory communication, and align the Jenkins production environment with corporate security requirements.
 
-2. **Software Composition Server – Netskope Proxy Migration (Critical):** Migrate the server from the legacy proxy to the new Netskope proxy ahead of the legacy proxy's planned decommissioning at the beginning of January.
+The LDAPS configuration has already been successfully tested and validated in the UAT environment prior to the planned production implementation.
+3. Pre-Release Plan
+1. Coordinate with the relevant teams to confirm LDAPS connectivity and availability on port 636.
+2. Obtain and validate the required LDAP/LDAPS certificate.
+3. Identify the JDK currently used by the Jenkins production server.
+4. Take a full snapshot of the Jenkins production server to establish a recovery point.
+5. Review and document the existing LDAP configuration, including the current connection settings, to facilitate rollback if required.
+6. Confirm that the required certificate can be imported into the JDK truststore used by Jenkins.
+4. Deployment Plan
+1. Access the Jenkins production server and identify the JDK installation used by the Jenkins service.
+2. Import the required LDAPS certificate into the JDK truststore.
+3. Verify that the certificate has been successfully imported.
+4. Restart the Jenkins service to ensure the updated certificate trust configuration is loaded.
+5. Access the Jenkins administration UI and navigate to the LDAP security configuration.
+6. Update the LDAP server connection URL to use LDAPS over port 636 instead of standard LDAP over port 389.
+7. Save and apply the updated configuration.
+8. Validate successful authentication using a test user account.
+9. Verify that existing user authentication, authorization, and Jenkins access are functioning as expected.
+10. Validate Jenkins functionality by executing a test pipeline.
+5. Rollback Plan
+In the event of unsuccessful implementation, authentication failures, or service disruption:
+1. Restore the Jenkins production server from the pre-change snapshot.
+2. Verify that the original JDK configuration and certificate truststore have been restored.
+3. Confirm that the original LDAP configuration over port 389 is restored.
+4. Restart the Jenkins service.
+5. Verify that Jenkins is accessible and all services are running normally.
+6. Validate user authentication and authorization using the original LDAP configuration.
+7. Execute a test Jenkins pipeline to confirm that the platform and its integrations are functioning as expected.
 
-3. **Production Jenkins – LDAPS Configuration:** Implement LDAPS authentication on the production Jenkins server, following the UAT testing and validation.
 
-These items should be prioritized to ensure security tooling remains up to date, proxy connectivity is maintained ahead of the January deadline, and production Jenkins authentication is addressed.
+6. Change Description
+This change involves migrating the Jenkins production server's directory authentication configuration from standard LDAP over port 389 to secure LDAPS over port 636.
 
-Regards,
+The implementation includes importing the required LDAPS certificate into the truststore of the JDK used by the Jenkins server, restarting the Jenkins service to apply the certificate configuration, and updating the LDAP connection settings through the Jenkins administration UI to use the secure LDAPS endpoint.
+
+The configuration has already been successfully tested in the UAT environment and will now be implemented in production. A full server snapshot will be taken before the change to provide a recovery point. Following implementation, authentication, authorization, Jenkins accessibility, and pipeline execution will be validated to ensure normal platform operation.
+
+
+CAB recommendation: Since this change affects production authentication, I recommend explicitly including successful login verification with both an administrative account and a standard user account in the post-deployment validation. This helps confirm that both authentication and authorization continue to work correctly over LDAPS.
+
+
+
+
