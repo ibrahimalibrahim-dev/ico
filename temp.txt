@@ -1,4 +1,11 @@
-Enable access from the PAM workstation to lower-environment servers (DEV, UAT, SIT, QA), centralizing server access through the PAM infrastructure.
+PAM Access – Lower Environments
 
+Hi Team,
 
-Align with the infrastructure initiative to centralize server access through PAM, leveraging existing VDI-approved access permissions and maintaining the restriction to lower environments only.
+We would like to proceed with enabling PAM access to the lower-environment servers (DEV, UAT, SIT, QA) as part of the initiative to centralize server access through PAM.
+
+Your support in prioritizing this request would be appreciated, particularly with the Digital Group's production deployment planned for next week.
+
+Please let us know if any further information is required.
+
+Thanks,
