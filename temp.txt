@@ -1,11 +1,14 @@
-PAM Access – Lower Environments
+Hi,
 
-Hi Team,
+Thank you for the clarification.
 
-We would like to proceed with enabling PAM access to the lower-environment servers (DEV, UAT, SIT, QA) as part of the initiative to centralize server access through PAM.
+Since we intend to incorporate Acunetix version and security update verification into our monthly patching cycle, could you please advise whether there is a supported command-line method (Linux shell, Windows CMD/PowerShell, or another utility) to:
 
-Your support in prioritizing this request would be appreciated, particularly with the Digital Group's production deployment planned for next week.
+- Check the currently installed application version against the latest available release.
+- Verify whether the latest VDB and security `.bin` updates have been applied.
 
-Please let us know if any further information is required.
+Ideally, we would like to automate this check and receive an indication whenever an application upgrade or security update is required, allowing us to take the necessary action as part of our regular maintenance cycle.
 
-Thanks,
+Please share the relevant commands or documentation, including any prerequisites, if available.
+
+Thanks.
