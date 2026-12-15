@@ -1,14 +1,11 @@
 Hi,
 
-Thank you for the clarification.
+We are looking into automating the Acunetix update verification and upgrade process as part of our monthly maintenance cycle.
 
-Since we intend to incorporate Acunetix version and security update verification into our monthly patching cycle, could you please advise whether there is a supported command-line method (Linux shell, Windows CMD/PowerShell, or another utility) to:
+We have identified the API endpoint used by the frontend to check for available updates. To proceed with the implementation, could you please share the backend API endpoint responsible for triggering the actual application update once a newer version is detected?
 
-- Check the currently installed application version against the latest available release.
-- Verify whether the latest VDB and security `.bin` updates have been applied.
+Ideally, we would like to replicate the frontend workflow programmatically, including checking for available updates and initiating the upgrade when required.
 
-Ideally, we would like to automate this check and receive an indication whenever an application upgrade or security update is required, allowing us to take the necessary action as part of our regular maintenance cycle.
-
-Please share the relevant commands or documentation, including any prerequisites, if available.
+Please also advise if there are any required parameters, authentication headers, or prerequisites associated with the upgrade request.
 
 Thanks.
