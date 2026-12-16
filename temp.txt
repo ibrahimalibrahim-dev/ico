@@ -1,6 +1,10 @@
 Patch UCD Agent JDK Across Lower Environments (DEV, QA, SIT, UAT)
+Upgrade the JDK used by UCD agents across DEV, QA, SIT, and UAT to the approved target version. Validate agent functionality, connectivity, and deployment operations following the upgrade before proceeding with production patching.
 
 
-Upgrade the JDK used by UCD agents across DEV, QA, SIT, and UAT environments to the approved target version.
+Remediate Log4j Vulnerability on UCD Agent JDK – Lower Environments
+Address the reported Log4j vulnerability affecting UCD agents across DEV, QA, SIT, and UAT. Apply the required remediation and validate the fix through security scanning before proceeding with production remediation.
 
-Validate agent functionality, connectivity, and deployment operations following the upgrade. Confirm successful validation across all lower environments before proceeding with production patching.
+
+Remediate Java4Shell Vulnerability on UCD Agent JDK – Lower Environments
+Address the reported Java4Shell vulnerability affecting UCD agents across DEV, QA, SIT, and UAT. Apply the required remediation and validate the fix through security scanning before proceeding with production remediation.
