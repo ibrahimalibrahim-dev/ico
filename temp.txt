@@ -1,10 +1,279 @@
-Patch UCD Agent JDK Across Lower Environments (DEV, QA, SIT, UAT)
-Upgrade the JDK used by UCD agents across DEV, QA, SIT, and UAT to the approved target version. Validate agent functionality, connectivity, and deployment operations following the upgrade before proceeding with production patching.
+# UCD Production & DR – Monthly JDK Patching Runbook
 
+## 1. Purpose
 
-Remediate Log4j Vulnerability on UCD Agent JDK – Lower Environments
-Address the reported Log4j vulnerability affecting UCD agents across DEV, QA, SIT, and UAT. Apply the required remediation and validate the fix through security scanning before proceeding with production remediation.
+This document outlines the procedure for updating the Java Development Kit (JDK) used by HCL UrbanCode Deploy (UCD) agents across Production and Disaster Recovery (DR) servers.
 
+The objective is to maintain the agents on a supported and security-patched Java release while ensuring agent connectivity and functionality following each update.
 
-Remediate Java4Shell Vulnerability on UCD Agent JDK – Lower Environments
-Address the reported Java4Shell vulnerability affecting UCD agents across DEV, QA, SIT, and UAT. Apply the required remediation and validate the fix through security scanning before proceeding with production remediation.
+**Current baseline:**
+- UCD Agent: 8.1.2.3
+- Java: Java 21
+- Patching frequency: Monthly, subject to security updates and vulnerability assessments.
+- Example JDK release: 21.0.13.1. The actual approved release must be confirmed for each patching cycle.
+
+The UCD agent version and JDK version are separate components. Monthly JDK updates do not necessarily require an agent version upgrade.
+
+## 2. Roles and Responsibilities
+
+| Team | Responsibility |
+|---|---|
+| Linux / OS | Stage and extract the new JDK, configure ownership and permissions, and execute the approved Ansible cleanup procedure for the old JDK. |
+| DevSecOps | Update the Java home through UCD Agent Properties, restart the agent through the UCD agent command/process action, and validate the agent status and Java version. |
+
+## 3. Pre-Patching Checks
+
+Before starting the activity:
+
+1. Confirm the approved JDK release and obtain the appropriate Linux x64 archive.
+2. Confirm the target server hostname and IP address.
+3. Confirm the UCD agent is currently online.
+4. Identify the existing JDK version and installation directory.
+5. Confirm the service account running the UCD agent.
+6. Ensure the existing JDK remains available for rollback.
+7. Coordinate the maintenance window and required approvals.
+
+**Important:** JDK installation directories may differ between servers. Do not assume that every agent uses `/u01/java`.
+
+## 4. Server-Side Procedure – Linux / OS Team
+
+### Step 1: Identify the UCD agent service
+
+Run the following command to identify the relevant service:
+
+```bash
+service --status-all 2>&1 | grep -i ucd
+```
+
+Confirm the correct agent service and target server before proceeding.
+
+### Step 2: Identify the existing JDK location
+
+Identify the Java installation currently used by the agent.
+
+Example:
+
+```text
+/u01/java/jdk-21.x.x
+```
+
+Record the existing path and version for rollback purposes.
+
+### Step 3: Copy the new JDK archive
+
+Copy the approved JDK archive to the same parent directory as the existing JDK.
+
+Example archive:
+
+```text
+jdk-21.0.13.1_linux-x64_bin.tar.gz
+```
+
+The actual archive filename and directory will depend on the approved release.
+
+### Step 4: Extract the new JDK
+
+Navigate to the JDK parent directory and extract the archive:
+
+```bash
+tar -zxf jdk-21.0.13.1_linux-x64_bin.tar.gz
+```
+
+Confirm that the extracted directory exists and contains the expected Java installation files.
+
+### Step 5: Configure ownership and permissions
+
+Configure the new JDK directory with the required access for the relevant UCD agent service account.
+
+Example ownership command:
+
+```bash
+chown -R <service_account>:<service_group> /u01/java/jdk-21.0.13.1
+```
+
+The current operational permission instruction is:
+
+```bash
+chmod -R 777 /u01/java/jdk-21.0.13.1
+```
+
+The organization currently uses this permission approach to accommodate multiple service accounts.
+
+**Note:** `777` grants full access to all local users. It should be applied only in accordance with the organization's approved Linux security standard. Confirm the actual target directory before executing the command.
+
+### Step 6: Confirm the new JDK installation
+
+Before notifying DevSecOps, Linux/OS should confirm:
+
+- The archive was extracted successfully.
+- The new JDK directory exists at the expected location.
+- Required ownership and permissions have been applied.
+- The target server and IP address are correct.
+
+Once complete, notify DevSecOps that the new JDK is ready for configuration through UCD.
+
+## 5. DevSecOps Procedure – UCD Configuration
+
+### Step 1: Locate the relevant agent
+
+Navigate to the relevant agent in the UCD interface.
+
+Confirm that the selected agent corresponds to the intended Production or DR server.
+
+### Step 2: Update the Java home path
+
+Navigate to:
+
+**Agent Properties → Java Home**
+
+Update the Java home path to point to the newly extracted JDK directory.
+
+Example:
+
+```text
+/u01/java/jdk-21.0.13.1
+```
+
+The path must match the actual directory created on the target server.
+
+**Important:** UCD validates the Java path before applying the change. If the new JDK directory does not exist or cannot be accessed, the Java home change should not be assumed to have succeeded. The existing Java configuration should remain in place if the new path cannot be validated.
+
+If the path cannot be updated:
+
+1. Reconfirm the target server and IP address.
+2. Ask Linux/OS to verify the actual extraction location.
+3. Confirm that the directory name matches the path supplied to UCD.
+4. Check ownership and permissions for the relevant service account.
+5. Retry the configuration after the issue is corrected.
+
+### Step 3: Restart the agent
+
+Once the new Java home path has been successfully applied, restart the agent through the UCD agent command/process action.
+
+The restart is required for the agent to pick up the updated Java configuration.
+
+### Step 4: Verify the agent and Java version
+
+After restarting, navigate to the relevant agent details in UCD.
+
+Confirm:
+
+- The agent reconnects and appears online.
+- The Java version displayed in the agent details reflects the newly configured release.
+- The reported version matches the approved JDK patch release.
+
+**Completion criterion:** The agent must be online and the updated Java version must be visible in UCD Agent Details.
+
+An updated Java path alone is not sufficient confirmation that patching has succeeded.
+
+## 6. Old JDK Removal – Linux / OS Team
+
+The old JDK must remain available until the new JDK has been configured, the agent has restarted, and the updated Java version has been verified in UCD.
+
+Once DevSecOps confirms successful validation, Linux/OS can execute the approved Ansible procedure to remove the obsolete JDK.
+
+Example of the intended cleanup operation:
+
+```bash
+rm -rf /u01/java-11.0.20
+```
+
+The actual directory and version must be confirmed on the target server before deletion.
+
+The Linux/OS team is responsible for executing the existing Ansible cleanup procedure.
+
+## 7. Troubleshooting and Recovery
+
+### Scenario 1: UCD does not accept the new Java home path
+
+**Possible causes:**
+- The new JDK was copied or extracted into a different directory.
+- The directory name does not match the supplied path.
+- The wrong server or IP address was targeted.
+- The agent service account does not have the required permissions.
+
+**Action:**
+
+1. Ask Linux/OS to verify the target server and extraction location.
+2. Confirm the directory name and full path.
+3. Verify ownership and permissions.
+4. Retry the UCD Java home update once corrected.
+
+The agent should retain its existing Java configuration if the new path cannot be validated.
+
+### Scenario 2: Agent does not come online after restart
+
+**Possible causes:**
+- The JDK was copied to the wrong location.
+- The wrong server was targeted during patching.
+- The agent was previously showing online but was not functioning correctly.
+- The updated Java configuration is incorrect or inaccessible.
+
+**Action:**
+
+1. Confirm that the correct server was patched.
+2. Ask Linux/OS to verify the new JDK directory and permissions.
+3. Check the agent's Java home configuration.
+4. Review the agent status and relevant logs.
+5. Coordinate recovery with Linux/OS if the agent cannot be restored.
+
+A restart is also a useful diagnostic step. An agent that previously appeared online but was not functioning correctly may fail to reconnect after restart.
+
+### Scenario 3: Existing JDK was deleted before the new JDK was verified
+
+If the agent is restarted after its previously configured JDK has been deleted, it may fail to start.
+
+**Recovery procedure:**
+
+1. Ask Linux/OS to access the affected agent installation directory.
+2. Navigate to the agent configuration directory:
+
+```text
+/path/to/agent/agent/conf/agent
+```
+
+3. Open the `javahome.conf` file:
+
+```bash
+vim javahome.conf
+```
+
+4. Manually correct the Java home configuration to point to an existing, valid JDK installation.
+5. Save the configuration.
+6. Restart the agent.
+7. Confirm that the agent reconnects successfully in UCD.
+
+The actual configuration directory and file location should be confirmed against the installed agent layout before execution.
+
+## 8. Post-Patching Completion Checklist
+
+The activity can be considered complete for an individual server once the following have been confirmed:
+
+- [ ] Correct Production/DR server and IP addressed.
+- [ ] New JDK successfully extracted.
+- [ ] Ownership and permissions configured.
+- [ ] Java home successfully updated through UCD.
+- [ ] Agent restarted successfully.
+- [ ] Agent appears online in UCD.
+- [ ] Agent details show the approved Java 21 patch release.
+- [ ] Old JDK removed only after successful validation.
+- [ ] Any issues and recovery actions documented.
+
+A separate deployment test is not currently part of the standard validation procedure. Agent availability and the Java version displayed in UCD are the established completion checks.
+
+## 9. Monthly Patching Cycle
+
+The same procedure should be followed for each monthly JDK security update.
+
+The JDK release number should be updated for each cycle, while the operational procedure remains unchanged unless the UCD agent configuration or installation approach changes.
+
+For traceability, record:
+
+- Approved JDK release.
+- Affected server hostnames and IP addresses.
+- Patching date.
+- Validation outcome for each agent.
+- Old JDK cleanup status.
+- Outstanding issues or exceptions.
+
+This document should be reviewed whenever the UCD agent version, Java standard, or patching procedure changes.
